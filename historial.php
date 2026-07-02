@@ -6,7 +6,34 @@ include 'conexion.php';
 $fecha_inicio = isset($_POST['fecha_inicio']) ? $_POST['fecha_inicio'] : date('Y-m-d');
 $fecha_fin = isset($_POST['fecha_fin']) ? $_POST['fecha_fin'] : date('Y-m-d');
 
-// Consultar ventas en el rango
+// Si pide exportar
+if (isset($_POST['exportar'])) {
+    header('Content-Type: text/csv; charset=utf-8');
+    header('Content-Disposition: attachment; filename="historial_ventas_' . $fecha_inicio . '_a_' . $fecha_fin . '.csv"');
+    $salida = fopen('php://output', 'w');
+    // Encabezados
+    fputcsv($salida, ['Folio', 'Fecha y Hora', 'Subtotal', 'Total'], ';');
+    // Datos
+    $sql = "SELECT id, fecha_hora, subtotal, total FROM ventas 
+            WHERE DATE(fecha_hora) BETWEEN ? AND ? 
+            ORDER BY fecha_hora DESC";
+    $stmt = mysqli_prepare($conexion, $sql);
+    mysqli_stmt_bind_param($stmt, "ss", $fecha_inicio, $fecha_fin);
+    mysqli_stmt_execute($stmt);
+    $res = mysqli_stmt_get_result($stmt);
+    while ($fila = mysqli_fetch_assoc($res)) {
+        fputcsv($salida, [
+            $fila['id'],
+            date('d/m/Y H:i', strtotime($fila['fecha_hora'])),
+            number_format($fila['subtotal'], 2),
+            number_format($fila['total'], 2)
+        ], ';');
+    }
+    fclose($salida);
+    exit;
+}
+
+// Consultar ventas para mostrar
 $sql = "SELECT * FROM ventas 
         WHERE DATE(fecha_hora) BETWEEN ? AND ? 
         ORDER BY fecha_hora DESC";
@@ -15,7 +42,6 @@ mysqli_stmt_bind_param($stmt, "ss", $fecha_inicio, $fecha_fin);
 mysqli_stmt_execute($stmt);
 $resultado = mysqli_stmt_get_result($stmt);
 
-// Calcular totales
 $total_ventas = 0;
 $total_general = 0;
 ?>
@@ -30,9 +56,9 @@ $total_general = 0;
 
 <h1>📊 Historial de Ventas</h1>
 
-<!-- Formulario para elegir fechas -->
+<!-- Formulario para elegir fechas y exportar -->
 <div class="tarjeta">
-    <h3>Filtrar por fechas</h3>
+    <h3>Filtrar y Exportar</h3>
     <form method="post">
         <label>Desde:</label>
         <input type="date" name="fecha_inicio" value="<?= $fecha_inicio ?>" required>
@@ -41,6 +67,7 @@ $total_general = 0;
         <input type="date" name="fecha_fin" value="<?= $fecha_fin ?>" required>
 
         <button type="submit">Buscar</button>
+        <button type="submit" name="exportar" class="boton" style="background-color:#3498db;">📤 Exportar a Excel</button>
     </form>
 </div>
 
@@ -72,7 +99,6 @@ $total_general = 0;
             <?php endwhile; ?>
         </table>
 
-        <!-- Totales del periodo -->
         <div style="text-align:right; margin-top:20px; font-size:18px;">
             <p><strong>Total de ventas: <?= $total_ventas ?></strong></p>
             <h3>Total generado: $<?= number_format($total_general, 2) ?></h3>
