@@ -7,9 +7,10 @@ if (empty($_SESSION['venta'])) {
     exit;
 }
 
+// Cálculos SIN IVA
 $subtotal = array_sum(array_column($_SESSION['venta'], 'subtotal'));
-$iva = $subtotal * 0.16;
-$total = $subtotal + $iva;
+$iva = 0;
+$total = $subtotal;
 
 mysqli_begin_transaction($conexion);
 try {

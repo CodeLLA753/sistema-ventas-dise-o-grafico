@@ -63,7 +63,9 @@ if (!isset($_SESSION['venta'])) {
     <?php if (empty($_SESSION['venta'])): ?>
         <p>Aún no hay artículos agregados.</p>
     <?php else:
-        $subtotal = 0;
+        $subtotal = array_sum(array_column($_SESSION['venta'], 'subtotal'));
+        $iva = 0; // Sin IVA
+        $total = $subtotal;
     ?>
         <table>
             <tr>
@@ -73,9 +75,7 @@ if (!isset($_SESSION['venta'])) {
                 <th>Subtotal</th>
                 <th></th>
             </tr>
-            <?php foreach ($_SESSION['venta'] as $indice => $item):
-                $subtotal += $item['subtotal'];
-            ?>
+            <?php foreach ($_SESSION['venta'] as $indice => $item): ?>
             <tr>
                 <td><?= $item['descripcion'] ?></td>
                 <td><?= $item['cantidad'] ?></td>
@@ -86,14 +86,8 @@ if (!isset($_SESSION['venta'])) {
             <?php endforeach; ?>
         </table>
 
-        <?php
-        $iva = $subtotal * 0.16;
-        $total = $subtotal + $iva;
-        ?>
-
         <div style="text-align: right; margin-top:15px;">
             <p><strong>Subtotal:</strong> $<?= number_format($subtotal, 2) ?></p>
-            <p><strong>IVA (16%):</strong> $<?= number_format($iva, 2) ?></p>
             <h3>Total a pagar: $<?= number_format($total, 2) ?></h3>
         </div>
 
@@ -102,9 +96,10 @@ if (!isset($_SESSION['venta'])) {
     <?php endif; ?>
 </div>
 
-<!-- Botón para administrar servicios -->
+<!-- Botones de acceso rápido -->
 <p style="text-align:center; margin-top:20px;">
     <a href="productos.php" class="boton">⚙️ Administrar Servicios</a>
+    <a href="historial.php" class="boton" style="margin-left:10px;">📊 Historial de Ventas</a>
 </p>
 
 </body>

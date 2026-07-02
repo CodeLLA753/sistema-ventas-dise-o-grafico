@@ -57,7 +57,7 @@ $detalle = mysqli_query($conexion, "SELECT * FROM detalle_venta WHERE venta_id =
 
 <div class="linea"></div>
 <p>Subtotal: <span class="der" style="float:right">$<?= number_format($venta['subtotal'],2) ?></span></p>
-<p>IVA 16%: <span class="der" style="float:right">$<?= number_format($venta['iva'],2) ?></span></p>
+<!-- <p>IVA 16%: <span class="der" style="float:right">$<?= number_format($venta['iva'],2) ?></span></p> -->
 <p><strong>TOTAL: <span class="der" style="float:right">$<?= number_format($venta['total'],2) ?></span></strong></p>
 
 <div class="linea"></div>
